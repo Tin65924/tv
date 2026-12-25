@@ -1,39 +1,37 @@
-# TV Link
+# TV Link 1.2
 
-[Download the Android APK](https://github.com/Tin65924/tv/releases/download/v1.0/tv.apk) · [TV-friendly download page](https://tin65924.github.io/tv/) · [Release and checksum](https://github.com/Tin65924/tv/releases/tag/v1.0)
+[Download tv.apk](https://tin65924.github.io/tv/tv.apk) · [TV download page](https://tin65924.github.io/tv/) · [Version 1.2 and checksum](https://github.com/Tin65924/tv/releases/tag/v1.2)
 
-TV Link helps you troubleshoot YouTube on an older Android TV with a directional remote. It shows available memory, free internal storage, the TV clock, Android version, processor architecture and the version of a recognized YouTube app. It also offers a local, temporary connection to a laptop browser.
+TV Link adds a temporary laptop remote, an app launcher and a diagnostic panel for older TVs running Android 4.4 or later. You can also use the TV's directional remote to run diagnostics without a laptop.
 
-## Start on the TV
+## On the TV
 
-1. Open **tin65924.github.io/tv/** on the TV and choose **Download APK**. Open **tv.apk** in Downloads or a file manager. If the TV browser cannot load GitHub securely, download the file on a computer and use a USB flash drive. Some TVs only support media playback over USB or block installation.
-2. Review the installer on the TV. This independent app requests Internet and network status permissions. No developer menu is needed. If the TV has a temporary setting for installing apps from outside its store, restore its original setting after installation. Keep security warnings in place if you cannot verify the file.
-3. Launch **TV Link**. Select **Test YouTube connection** to check whether the TV can make a secure request to YouTube. **Reachable** means the test URL responded. It does not guarantee that any particular app or video works.
-4. Open **YouTube app info** to check the installed app. On versions with a cache option, clear only the cache if you want to preserve sign-in and preferences. If no supported package is detected, TV Link tries to open the system app list. Firmware can omit these screens.
+1. Open **tin65924.github.io/tv/** in the TV browser. Select **Download APK** and open **tv.apk** from Downloads. If the browser cannot open the site securely, download the file on a computer and copy it to a USB flash drive. Your TV must support APK installation. Stop if the installer blocks the app or the file cannot be verified.
+2. Open **TV Link**. Select **Test YouTube connection**. This makes a secure request to the YouTube connectivity endpoint. **Reachable** means the endpoint responded. Video playback depends on the player and the service.
+3. **TLS 1.2 retry worked** means the initial request failed and retrying with TLS 1.2 succeeded. This changes only the diagnostic request. If a TLS error persists, check the TV clock. For **DNS failed**, check the network. **YouTube app info** opens the app details or the system app list where available.
 
-## Pair a laptop
+## Optional laptop remote
 
-Use a trusted private home network. Both devices must be able to reach each other on the same IPv4 subnet.
+Use trusted private Wi-Fi with both devices on the same IPv4 subnet. The local connection uses unencrypted HTTP. Anyone able to observe that traffic could see the code, app names, diagnostics, TV Link preview or session credentials. Never expose port 8844 to the internet.
 
-1. On the TV, select **Start pairing** and leave TV Link open.
-2. On the laptop, type the full local HTTP address shown on the TV, including port 8844, in a browser. Type the eight digits on the laptop, without spaces. Keep that code private.
-3. Review the TV status and choose a shortcut. Supported actions open YouTube, its Android app information, the YouTube website, Wi-Fi settings or date and time settings. Opening another screen ends the session. Use the physical remote to make changes on that screen.
-4. Press **Back** to end pairing at any time. You can use the same shortcuts on the TV if pairing fails. A private laptop hotspot can help if a router isolates devices.
+1. Choose **Start pairing** and approve **Enable** on the TV. Open the displayed HTTP address in a modern laptop browser. Enter the eight digits there. Keep this code private.
+2. Keep the tab visible for status updates every two seconds. The preview refreshes after focus or test changes and about every 12 seconds when idle. It covers TV Link's own buttons. Move the mouse or click there. The view stops when TV Link leaves the screen. Other apps and Android menus require the physical remote.
+3. Choose an app and select **Open app**. The launcher lists up to 100 apps that Android exposes to TV Link. Select **TV Link** to return. Media buttons go to the current player, which may ignore them. TV hardware volume controls may be independent of Android media volume.
+4. Press **Back** in TV Link, select **Disconnect**, or use the app's stop notification. One session lasts up to five minutes from setup. Five invalid codes, screen off or around 35 seconds without browser contact also stop the session.
 
-## Limits and privacy
+The app checks memory, free internal storage, clock, Wi-Fi signal when available, audio status and a recognized YouTube app version. It keeps ten recent actions and changes in memory while paired. It uses network, Wi-Fi status and foreground service permissions. It does not install other apps, capture text entry, mirror other applications, expose a shell or start at boot.
 
-- This is a diagnostic tool. It cannot mirror the TV, press buttons in other apps, install software, change system settings silently or repair discontinued YouTube services.
-- The connection uses local HTTP without encryption. Use it only on a network you trust. Do not forward the port. A person who can observe traffic could see the status, code or session data. Each session lasts up to five minutes, accepts one paired client and ends after five incorrect codes or whenever TV Link loses the foreground.
-- No account, analytics, cloud relay, background service, storage access, accessibility service or boot receiver. The optional connection test contacts https://www.youtube.com/generate_204 with normal certificate verification. Opening the website or app uses that service's own connection.
-- If the connection test reports a TLS error, check the TV clock. Older Android certificate stores and browser engines may no longer work with some sites. Do not ignore certificate warnings.
+## Resource use
 
-## Verification
+- TV Link renders its own view into one reusable 512 × 288 RGB565 buffer at 16:9, down from 640 × 360. That reduces the pixel buffer from 450 KiB to 288 KiB. If Android signals low memory, the next render uses 384 × 216. The app also uses memory for its interface, diagnostics, encoding and networking.
+- A worker encodes one JPEG at a time. The browser receives the JPEG bytes only when it needs a different frame. The app releases the buffer on focus loss or when the browser stops requesting previews.
+- The TV and remote share device readings. The app samples status roughly every three seconds while paired or five seconds while idle, and reads storage at most once per 30 seconds.
 
-Built against Android 4.4 (API 19) with Android SDK Build Tools 35.0.0. The APK uses v1, v2 and v3 signatures. The Java networking component was tested on a private network, including the status page, all five screen requests, disconnect and failed pairing. Installation and the Android menu actions still need verification on a physical TV. Support varies with the manufacturer's firmware.
+## Release verification
 
-APK SHA-256 for version 1.0
+The APK is 45,520 bytes. Its SHA-256 is `3274c9bc6fb30c1be6247d6b13f8c8779793b7e289f928c2aa49862e7b6ef6ef`.
 
-`892b91f77ecc77f60256e1c24fe7b332a43730f7eac6377b30c815567b092a14`
+Compiled against API 19 and signed with Android v1, v2 and v3 signatures. The desktop tests cover controls, simulated pointer requests, app selection and session shutdown. The signed APK installed and launched in an Android 4.4.2 ARM emulator configured for 512 MB. The directional buttons selected the connectivity check and the HTTPS test returned Reachable. A separate test build simulated Ethernet to check session behavior. Wi-Fi, firmware support, media buttons and YouTube playback still need verification on physical TVs.
 
 ## Build your own copy
 
@@ -46,6 +44,6 @@ Use PowerShell 7, JDK 17–23, Android SDK Platform 19 and Android SDK Build Too
 For the desktop test, replace PRIVATE_IPV4 with the test computer's own private address on a trusted /24 subnet. The test binds an ephemeral port only for its duration.
 
 ```powershell
-javac -encoding UTF-8 -d ../classes src/net/tvlink/local/LocalLink.java tests/LocalLinkTest.java
+javac -encoding UTF-8 -d ../classes src/net/tvlink/local/LocalLink.java src/net/tvlink/local/PanelScript.java tests/LocalLinkTest.java
 java -cp ../classes net.tvlink.local.LocalLinkTest PRIVATE_IPV4
 ```
