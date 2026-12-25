@@ -1,0 +1,14 @@
+*.jks
+*.keystore
+*.p12
+*.dpapi
+*.apk
+*.idsig
+*.class
+.env*
+local.properties
+tv-build-*/
+out/
+build/
+.idea/
+.gradle/
