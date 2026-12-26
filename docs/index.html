@@ -26,15 +26,55 @@ small{display:block;line-height:1.4;color:#a5bfdf;font-size:2.22em;font-weight:6
 @media(min-aspect-ratio:6/5){.intro{letter-spacing:.025em;font-weight:700}}
 @media(max-aspect-ratio:1/1){main{font-size:1.3vw;padding:12vw 3vw 6vw;max-width:100%}.logo{width:28em;height:20em}h1{font-size:11em;margin:.22em auto}.intro{font-size:3.5em}a{font-size:5em;width:15em;margin:1em auto .35em}small{font-size:3.1em}.tip{font-size:3.48em;line-height:1.5}.rule{margin:5em auto 3em}}
 @media(max-width:540px) and (orientation:portrait){main{font-size:1.3vw;padding:14vw 5vw 8vw;padding-top:max(14vw,50vh - 70vw)}.intro,.tip{font-size:4em;max-width:19em;margin:auto;letter-spacing:normal;text-wrap:balance}br{display:none}a{font-size:5em;line-height:2.6}small{font-size:3.2em}.rule{height:3px}}
+main{padding:2.6em 2em 1em}
+.logo{width:12em;height:8.6em}
+h1{font-size:6em;margin:.1em auto}
+small{margin-bottom:1.1em}
+a,button{display:block;width:16em;max-width:98%;margin:.55em auto;border:0;border-radius:.45em;font:700 3.1em/2.1 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.secondary,button{background:#183751;color:white}
+.secondary:focus,.secondary:hover,button:focus,button:hover{background:#85ffda;color:#061522;outline:4px solid white;outline-offset:4px}
+.tip{font-size:2.1em;margin:1em auto 0;max-width:31em}
+#address{font-size:2em;display:none;width:19em;max-width:95%;text-align:center;margin:auto}
+@media(max-aspect-ratio:1/1){main{padding-top:10vw}.logo{width:19em;height:14em}h1{font-size:9em}small,.tip{font-size:3.6em}.tip{max-width:20em}a,button{font-size:4.4em;line-height:2.6;width:15em}#address{font-size:3.4em}}
 </style>
 </head>
 <body><main>
 <svg class="logo" viewBox="0 0 330 237" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
 <rect x="9" y="9" width="312" height="182" rx="17"/><path d="M74 191l-29 37m211-37 29 37M98 84Q165 28 232 84m-111 23q44-38 88 0m-67 23q23-20 46 0"/></g></svg>
 <h1>TV Link</h1>
-<p class="intro">Check your TV and open YouTube settings <br>from a laptop on the same <span>Wi-Fi.</span></p>
-<a href="tv.apk" download="tv.apk"><svg viewBox="0 0 84 84" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M42 8v43M22 32l20 20 20-20M6 53v16q0 6 6 6h60q6 0 6-6V53"/></svg>Download APK</a>
 <small>Version 1.2 &nbsp; · &nbsp; Android 4.4+</small>
-<div class="rule"></div>
-<p class="tip">After installing, open TV Link on your TV. <br>Select <span>Start pairing,</span> then Enable.</p>
+<a href="tv.apk" download="tv.apk"><svg viewBox="0 0 84 84" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M42 8v43M22 32l20 20 20-20M6 53v16q0 6 6 6h60q6 0 6-6V53"/></svg>Download APK</a>
+<a class="secondary" id="open" href="file:///sdcard/Download/tv.apk">Open downloaded APK</a>
+<a class="secondary" id="downloads" href="intent:#Intent;action=android.intent.action.VIEW_DOWNLOADS;end">Open Downloads</a>
+<button id="copy" type="button">Copy file address</button>
+<input id="address" aria-label="Local file address" readonly value="file:///sdcard/Download/tv.apk">
+<p class="tip" id="tip" role="status">Already downloaded? Choose Open downloaded APK. If nothing happens, try Open Downloads and select tv.apk.</p>
+<script>
+(function(){
+ var tip=document.getElementById('tip'), field=document.getElementById('address');
+ document.getElementById('open').onclick=function(){
+   tip.textContent='If no installer appears, try Open Downloads and choose tv.apk. Confirm Install on the TV.';
+ };
+ document.getElementById('downloads').onclick=function(){
+   tip.textContent='If the TV blocks both shortcuts, copy the file address and paste it into the browser address bar.';
+ };
+ document.getElementById('copy').onclick=function(){
+   field.style.display='block';field.focus();field.select();
+   function done(){field.style.display='none';document.getElementById('copy').focus();tip.textContent='Copied. Paste into the browser address bar and press Go.';}
+   function manual(){tip.textContent='Automatic copy unavailable. Use Copy on the selected address if your browser offers it.';}
+   try{if(document.execCommand('copy')){done();return;}}catch(e){}
+   if(navigator.clipboard && navigator.clipboard.writeText)navigator.clipboard.writeText(field.value).then(done,manual);
+   else manual();
+ };
+ var actions=document.querySelectorAll('main a,main button');
+ document.onkeydown=function(e){
+   e=e||window.event;
+   var k=e.keyCode;
+   if(k!==38&&k!==40)return;
+   var i=0;while(i<actions.length&&actions[i]!==document.activeElement)i++;
+   i=i===actions.length?0:Math.max(0,Math.min(actions.length-1,i+(k===40?1:-1)));
+   actions[i].focus();if(e.preventDefault)e.preventDefault();return false;
+ };
+})();
+</script>
 </main></body></html>
